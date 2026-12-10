@@ -4,6 +4,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ProjectTabs } from "@/components/project-tabs";
 import { TokenTester } from "@/components/tester/token-tester";
 import { getProject, projects } from "@/content/projects";
+import { instructionTokens } from "@/lib/token-estimate";
 
 /** Only projects with a tester get this page (today: Visual Bypass). */
 export function generateStaticParams() {
@@ -25,7 +26,7 @@ export default async function TesterPage({ params }: { params: Promise<{ slug: s
       <main className="mx-auto mt-6 w-full max-w-[1184px]">
         <ProjectTabs project={project} active="test" />
         <div className="pt-8">
-          <TokenTester />
+          <TokenTester instructions={instructionTokens()} />
         </div>
       </main>
       <SiteFooter />

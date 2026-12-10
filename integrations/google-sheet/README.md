@@ -38,7 +38,7 @@ Then **redeploy** (Deployments → ⋯ → Redeploy). For running the site on yo
 
 ## Checking it works
 
-Open `/api/tester/count` on your site. It should show `{"count":0}`. Run one test on the page and the number goes up, and a row appears in the **Runs** tab.
+Open `/api/tester/check` on your live site. It says `"ok":true` when everything is connected, or names the exact problem and how to fix it (it never shows your URL or secret). Then open `/api/tester/count`: it should show `{"count":0}`. Run one test on the page and the number goes up, and a row appears in the **Runs** tab.
 
 If you ever change `Code.gs`, use **Deploy → Manage deployments → Edit → New version**, so the URL stays the same.
 

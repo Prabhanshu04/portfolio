@@ -30,7 +30,8 @@ export async function POST(req: Request) {
     });
     return Response.json({ ok: true });
   } catch (err) {
-    const message = err instanceof Error && err.message.includes("isn’t connected") ? err.message : "Couldn’t save your feedback. Please try again.";
-    return Response.json({ error: message }, { status: 503 });
+    // Setup details go to the logs (and /api/tester/check), not to visitors
+    console.error("[tester/feedback]", err instanceof Error ? err.message : err);
+    return Response.json({ error: "Couldn’t save your feedback right now. Please try again later." }, { status: 503 });
   }
 }

@@ -30,7 +30,7 @@ const A_COLOR = "var(--main)"; // fuchsia
 const B_COLOR = "var(--chart-3)"; // orange (fuchsia + periwinkle look the same to colour-blind readers)
 
 type Outcome = { status: "idle" } | { status: "loading" } | { status: "done"; result: RunResult } | { status: "error"; message: string };
-type HistoryRow = { n: number; model: string; lang: string; a: number; b: number; change: number };
+type HistoryRow = { n: number; model: string; lang: string; aCached: number; a: number; b: number; change: number };
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 /** A vs B, as a signed change: −62 means MedQuery used 62% fewer tokens. */
@@ -95,7 +95,7 @@ function Toggle({ on, onClick, label }: { on: boolean; onClick: () => void; labe
 
 /* ---------- the page ---------- */
 
-export function TokenTester() {
+export function TokenTester({ instructions }: { instructions: { a: number; b: number } }) {
   const [providerId, setProviderId] = useState<ProviderId>("openai");
   const [modelName, setModelName] = useState(PROVIDERS[0].suggestions[0]);
   const [baseUrl, setBaseUrl] = useState(COMPATIBLE_BASES[0].url);
@@ -122,6 +122,9 @@ export function TokenTester() {
       .then((d) => typeof d.count === "number" && setCount(d.count))
       .catch(() => {});
   }, []);
+
+  const typedLang = /[\u0900-\u097F]/.test(question) ? "HI" : /[\u0600-\u06FF]/.test(question) ? "AR" : /[a-z]/i.test(question) ? "EN" : null;
+  const langMismatch = typedLang && typedLang !== q.lang ? { a: LANGUAGES.find((l) => l.id === q.lang)!.label, b: LANGUAGES.find((l) => l.id === typedLang)!.label } : null;
 
   const missing = !model.model
     ? "Type a model name in step 01"
@@ -164,7 +167,7 @@ export function TokenTester() {
 
     const aB = billed(ra.value);
     const bB = billed(rb.value);
-    const row: HistoryRow = { n: history.length + 1, model: label, lang: q.lang, a: aB, b: bB, change: changeOf(aB, bB) };
+    const row: HistoryRow = { n: history.length + 1, model: label, lang: q.lang, aCached: ra.value.cached, a: aB, b: bB, change: changeOf(aB, bB) };
     setHistory((h) => [...h, row]);
 
     // Count the test (numbers only — never the question, keywords or key)
@@ -499,6 +502,11 @@ export function TokenTester() {
           <span>
             <span className="block font-heading text-2xl uppercase tracking-[-0.03em]">{running ? "Running both…" : "Run both"}</span>
             {missing && <span className="mt-1 block font-mono text-xs uppercase tracking-wide">{missing}</span>}
+            {!missing && langMismatch && (
+              <span className="mt-1 block text-sm">
+                Heads-up: A is set to {langMismatch.a}, but B is written in {langMismatch.b}. For a fair test, use the same language in both.
+              </span>
+            )}
           </span>
           <span className="grid size-12 place-items-center rounded-full border-2 border-current bg-secondary-background/70">
             <ArrowRight className="size-5" />
@@ -523,8 +531,8 @@ export function TokenTester() {
           }
         />
         <div className="grid gap-6 md:grid-cols-2">
-          <ResultCard letter="A" title="MedQuery" color={A_COLOR} outcome={a} modelLabel={label} />
-          <ResultCard letter="B" title="Typed question" color={B_COLOR} outcome={b} modelLabel={label} />
+          <ResultCard letter="A" title="MedQuery" color={A_COLOR} outcome={a} modelLabel={label} instructions={instructions.a} />
+          <ResultCard letter="B" title="Typed question" color={B_COLOR} outcome={b} modelLabel={label} instructions={instructions.b} />
         </div>
         <p className="mt-4 font-mono text-[11px] uppercase tracking-wide text-foreground/70">AI answers for this experiment. Not medical advice.</p>
       </section>
@@ -532,7 +540,7 @@ export function TokenTester() {
       {/* 04 — token difference */}
       <section>
         <SectionHead n={4} title="Token difference" aside={`${history.length} ${history.length === 1 ? "run" : "runs"} this session`} />
-        {done ? <Difference a={done.a} b={done.b} /> : (
+        {done ? <Difference a={done.a} b={done.b} instructions={instructions} firstRun={history.length <= 1} /> : (
           <div className="grid min-h-44 place-items-center rounded-base border-2 border-dashed border-border bg-secondary-background/50 p-6 text-center font-bold uppercase">
             The difference shows here after a run.
           </div>
@@ -548,7 +556,7 @@ export function TokenTester() {
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead className="bg-main font-mono text-xs uppercase">
               <tr>
-                {["Run", "Model", "Language", "A · billed input", "B · billed input", "A vs B"].map((h) => (
+                {["Run", "Model", "Language", "A · from cache", "A · billed input", "B · billed input", "A vs B"].map((h) => (
                   <th key={h} className="border-b-2 border-border px-4 py-3 font-bold">
                     {h}
                   </th>
@@ -558,7 +566,7 @@ export function TokenTester() {
             <tbody>
               {history.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-foreground/75">
+                  <td colSpan={7} className="px-4 py-6 text-center text-foreground/75">
                     No runs yet. Your runs stay in this tab and disappear when you leave.
                   </td>
                 </tr>
@@ -568,6 +576,7 @@ export function TokenTester() {
                     <td className="px-4 py-3 font-mono">{pad(r.n)}</td>
                     <td className="px-4 py-3">{r.model}</td>
                     <td className="px-4 py-3 font-mono">{r.lang}</td>
+                    <td className="px-4 py-3 font-mono">{fmt(r.aCached)}</td>
                     <td className="px-4 py-3 font-mono">{fmt(r.a)}</td>
                     <td className="px-4 py-3 font-mono">{fmt(r.b)}</td>
                     <td className="px-4 py-3 font-mono font-bold">
@@ -591,7 +600,21 @@ export function TokenTester() {
   );
 }
 
-function ResultCard({ letter, title, color, outcome, modelLabel }: { letter: "A" | "B"; title: string; color: string; outcome: Outcome; modelLabel: string }) {
+function ResultCard({
+  letter,
+  title,
+  color,
+  outcome,
+  modelLabel,
+  instructions,
+}: {
+  letter: "A" | "B";
+  title: string;
+  color: string;
+  outcome: Outcome;
+  modelLabel: string;
+  instructions: number;
+}) {
   return (
     <div className="flex flex-col">
       <div className="mb-3 flex items-center gap-3">
@@ -638,6 +661,9 @@ function ResultCard({ letter, title, color, outcome, modelLabel }: { letter: "A"
                 </div>
               ))}
             </dl>
+            <p className="border-t-2 border-border bg-background px-3 py-2 font-mono text-[11px] leading-snug">
+              Input ≈ {fmt(instructions)} instructions + {fmt(Math.max(0, outcome.result.input - instructions))} question
+            </p>
           </>
         )}
       </div>
@@ -645,41 +671,71 @@ function ResultCard({ letter, title, color, outcome, modelLabel }: { letter: "A"
   );
 }
 
-function Difference({ a, b }: { a: RunResult; b: RunResult }) {
+function CompareBars({ a, b }: { a: number; b: number }) {
+  const max = Math.max(a, b, 1);
+  return (
+    <div className="space-y-3">
+      {[
+        ["A · MedQuery", a, A_COLOR],
+        ["B · Typed", b, B_COLOR],
+      ].map(([label, v, c]) => (
+        <div key={label as string} className="grid items-center gap-x-4 gap-y-1 sm:grid-cols-[8rem_1fr]">
+          <p className="text-sm font-bold">{label}</p>
+          <div className="relative mr-20 h-7">
+            <span className="absolute inset-y-0 left-0 rounded-r-[4px] border-2 border-border" style={{ width: `max(${((v as number) / max) * 100}%, 4px)`, background: c as string }} />
+            <span className="absolute top-1/2 -translate-y-1/2 font-mono text-sm font-bold" style={{ left: `calc(${((v as number) / max) * 100}% + 8px)` }}>
+              {fmt(v as number)}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const sentence = (change: number, a: number, b: number, what: string) =>
+  change < 0
+    ? `MedQuery used ${Math.abs(change).toFixed(0)}% fewer ${what} than typing.`
+    : change > 0
+      ? `MedQuery used ${(a / Math.max(b, 1)).toFixed(1)}× the ${what} of typing.`
+      : `Both used the same number of ${what}.`;
+
+function Difference({ a, b, instructions, firstRun }: { a: RunResult; b: RunResult; instructions: { a: number; b: number }; firstRun: boolean }) {
   const aB = billed(a);
   const bB = billed(b);
-  const change = changeOf(aB, bB);
-  const max = Math.max(aB, bB, 1);
-  const headline =
-    change < 0
-      ? `MedQuery used ${Math.abs(change).toFixed(0)}% fewer billed input tokens than typing.`
-      : change > 0
-        ? `MedQuery used ${(aB / Math.max(bB, 1)).toFixed(1)}× the billed input tokens of typing.`
-        : "Both used the same number of billed input tokens.";
+  const aQ = Math.max(0, a.input - instructions.a);
+  const bQ = Math.max(0, b.input - instructions.b);
   return (
-    <div className="rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow sm:p-7">
-      <p className="max-w-[30ch] font-heading text-[clamp(1.5rem,3vw,2.1rem)] leading-tight tracking-[-0.03em]">{headline}</p>
-      <div className="mt-6 space-y-3">
-        {[
-          ["A · MedQuery", aB, A_COLOR],
-          ["B · Typed", bB, B_COLOR],
-        ].map(([label, v, c]) => (
-          <div key={label as string} className="grid items-center gap-x-4 gap-y-1 sm:grid-cols-[8rem_1fr]">
-            <p className="text-sm font-bold">{label}</p>
-            <div className="relative mr-20 h-7">
-              <span className="absolute inset-y-0 left-0 rounded-r-[4px] border-2 border-border" style={{ width: `max(${((v as number) / max) * 100}%, 4px)`, background: c as string }} />
-              <span className="absolute top-1/2 -translate-y-1/2 font-mono text-sm font-bold" style={{ left: `calc(${((v as number) / max) * 100}% + 8px)` }}>
-                {fmt(v as number)}
-              </span>
-            </div>
-          </div>
-        ))}
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className="rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow sm:p-7">
+        <p className="font-mono text-xs font-bold uppercase tracking-wide">What you paid for</p>
+        <p className="mt-2 mb-6 max-w-[28ch] font-heading text-[clamp(1.4rem,2.6vw,1.9rem)] leading-tight tracking-[-0.03em]">
+          {sentence(changeOf(aB, bB), aB, bB, "billed input tokens")}
+        </p>
+        <CompareBars a={aB} b={bB} />
+        <p className="mt-5 text-sm leading-snug text-foreground/80">
+          Billed input = everything sent, minus what the provider reused from its cache. A sent {fmt(a.input)} ({fmt(a.cached)} from cache), B sent {fmt(b.input)} (
+          {fmt(b.cached)} from cache).
+        </p>
       </div>
-      <p className="mt-5 max-w-[70ch] text-sm leading-snug text-foreground/80">
-        Billed input = tokens processed minus tokens the provider served from its cache. A processed {fmt(a.input)} ({fmt(a.cached)} from cache); B processed{" "}
-        {fmt(b.input)} ({fmt(b.cached)} from cache). Output: A {fmt(a.output)}, B {fmt(b.output)}. MedQuery’s instructions are long and repeat every run,
-        so how much of them a provider caches decides the result.
-      </p>
+      <div className="rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow sm:p-7">
+        <p className="font-mono text-xs font-bold uppercase tracking-wide">Just the question</p>
+        <p className="mt-2 mb-6 max-w-[28ch] font-heading text-[clamp(1.4rem,2.6vw,1.9rem)] leading-tight tracking-[-0.03em]">
+          {sentence(changeOf(aQ, bQ), aQ, bQ, "tokens for the question itself")}
+        </p>
+        <CompareBars a={aQ} b={bQ} />
+        <p className="mt-5 text-sm leading-snug text-foreground/80">
+          Without the fixed instructions: MedQuery’s code vs. your typed words. Instructions estimated with OpenAI’s tokenizer (≈ {fmt(instructions.a)} for A,{" "}
+          {fmt(instructions.b)} for B), so this is exact on OpenAI models and close on others.
+        </p>
+      </div>
+      {a.cached === 0 && (
+        <p className="rounded-base border-2 border-border bg-background p-5 text-[15px] leading-snug lg:col-span-2">
+          <b>Why is MedQuery more expensive here?</b> It sends about {fmt(instructions.a)} tokens of instructions with every question, so the model can read
+          the code. Providers store long instructions they’ve just seen and charge much less to reuse them, but{" "}
+          {firstRun ? "only from the second run: run both again with the same model to see it." : "this model didn’t reuse them this time. That’s the GPT-5.4 effect from the thesis: whether a provider reuses the instructions decides whether MedQuery saves money."}
+        </p>
+      )}
     </div>
   );
 }

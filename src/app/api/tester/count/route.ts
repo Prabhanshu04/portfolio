@@ -6,7 +6,8 @@ export async function GET() {
   await connection(); // always fresh, never prerendered
   try {
     return Response.json({ count: await sheetCount() });
-  } catch {
+  } catch (err) {
+    console.error("[tester/count]", err instanceof Error ? err.message : err);
     return Response.json({ count: null });
   }
 }

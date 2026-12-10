@@ -35,7 +35,8 @@ export async function POST(req: Request) {
       a_vs_b_pct: bBilled ? Math.round(((aBilled - bBilled) / bBilled) * 1000) / 10 : 0,
     });
     return Response.json({ count: reply.count ?? null });
-  } catch {
+  } catch (err) {
+    console.error("[tester/run]", err instanceof Error ? err.message : err);
     return Response.json({ count: null });
   }
 }
