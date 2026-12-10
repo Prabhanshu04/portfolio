@@ -12,6 +12,8 @@ Personal portfolio. Neobrutalism theme (neobrutalism.dev, fuchsia palette), buil
 | Partners in the “Worked with” rail | `src/content/partners.ts` |
 | Pop-up text and figures (problem → solution) | `src/content/spreads/` |
 | Graphics inside the pop-ups | `public/work/<slug>/<id>.webp` — see `GRAPHICS.md` |
+| “Test the UI” page for Visual Bypass | `src/components/tester/`, models and prompts in `src/content/medquery.ts` |
+| Private sheet for test count + feedback | setup: `integrations/google-sheet/README.md` |
 | Project cover graphics | `public/covers/<slug>.svg` (or set `cover` in projects.ts) |
 | Partner logos | `public/logos/` (then set `logo` in partners.ts) |
 | Where each square sits in the grid | `src/content/layout.ts` |

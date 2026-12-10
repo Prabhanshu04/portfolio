@@ -6,6 +6,7 @@ import type { LifeEntry } from "@/content/life";
 import { coverOf, creditLine, projects, type Project } from "@/content/projects";
 import { getSpread, SECTIONS } from "@/content/spreads";
 import { SpreadFigure } from "./figure";
+import { ProjectTabs } from "./project-tabs";
 import { FeaturedSticker } from "./tiles";
 import { countWords, pad, WPM } from "@/lib/utils";
 import { buttonClass } from "./ui/button";
@@ -30,6 +31,7 @@ export function ProjectSpread({ project, inModal = false }: { project: Project; 
 
   return (
     <article>
+      {project.tester && <ProjectTabs project={project} active="project" className="border-b-2 border-border bg-background px-5 py-3 sm:px-6" />}
       {/* Cover band */}
       <div className="border-b-2 border-border p-6 sm:p-10" style={{ background: color.bg }}>
         <div className="relative aspect-[16/10] overflow-hidden border-2 border-border bg-secondary-background">

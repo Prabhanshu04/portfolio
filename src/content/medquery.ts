@@ -1,0 +1,159 @@
+/**
+ * Everything the MedQuery tester needs: languages, intents, radar axes,
+ * the code MedQuery writes, the example, the models and the instructions
+ * each condition sends.
+ *
+ * Replace MEDQUERY_GUIDE with the exact system instructions from the thesis
+ * to reproduce its results faithfully.
+ */
+
+export const LANGUAGES = [
+  { id: "EN", label: "English" },
+  { id: "HI", label: "Hindi" },
+  { id: "AR", label: "Arabic" },
+] as const;
+export type LangId = (typeof LANGUAGES)[number]["id"];
+
+export const INTENTS = [
+  { id: "Info_Seek", label: "Information seeking" },
+  { id: "Treatment_Seek", label: "Treatment seeking" },
+  { id: "Symptom_Check", label: "Symptom checking" },
+  { id: "Clinical_Triage", label: "Clinical triage" },
+  { id: "System_Nav", label: "System navigation" },
+  { id: "Emotional_Support", label: "Emotional support" },
+] as const;
+export type IntentId = (typeof INTENTS)[number]["id"];
+
+export type Axis = { code: string; label: string; group: "felt" | "focus"; max: number };
+
+/** 3 "how it feels" axes (0–5) and 9 "what I care about" axes (0–3). */
+export const AXES: Axis[] = [
+  { code: "SYM", label: "Symptom severity", group: "felt", max: 5 },
+  { code: "DIS", label: "Emotional distress", group: "felt", max: 5 },
+  { code: "DUR", label: "Duration", group: "felt", max: 5 },
+  { code: "PHR", label: "Pharmacology", group: "focus", max: 3 },
+  { code: "EFF", label: "Efficacy", group: "focus", max: 3 },
+  { code: "PRG", label: "Prognosis", group: "focus", max: 3 },
+  { code: "GEN", label: "Genetics", group: "focus", max: 3 },
+  { code: "DXM", label: "Diagnostic method", group: "focus", max: 3 },
+  { code: "RSK", label: "Risk factor", group: "focus", max: 3 },
+  { code: "REF", label: "Referral", group: "focus", max: 3 },
+  { code: "CST", label: "Cost", group: "focus", max: 3 },
+  { code: "CTR", label: "Clinical trial", group: "focus", max: 3 },
+];
+
+export const MAX_KEYWORDS = 10;
+export const MAX_QUESTION = 3000;
+
+export type MedQueryState = {
+  lang: LangId;
+  intent: IntentId | null;
+  keywords: string[];
+  /** axis code → value; only active axes are present */
+  axes: Record<string, number>;
+};
+
+export const EMPTY_QUERY: MedQueryState = {
+  lang: "EN",
+  intent: null,
+  keywords: [],
+  axes: { SYM: 1, DIS: 1, DUR: 1 },
+};
+
+/** The short code MedQuery sends instead of a typed question. */
+export function buildCode(q: MedQueryState) {
+  const parts = [`[LANG: ${q.lang}]`];
+  if (q.intent) parts.push(`[INTENT: ${q.intent}]`);
+  const axes = AXES.filter((a) => a.code in q.axes).map((a) => `${a.code}:${q.axes[a.code]}`);
+  if (axes.length) parts.push(`[KIVIAT] ${axes.join(" | ")}`);
+  if (q.keywords.length) parts.push(`[KEYWORDS] ${q.keywords.join(" | ")}`);
+  return parts.join(" ");
+}
+
+/** The example from the thesis (a real MeQSum question, rewritten). */
+export const EXAMPLE = {
+  query: {
+    lang: "EN",
+    intent: "Treatment_Seek",
+    keywords: ["NCS", "surgery", "untreated"],
+    axes: { SYM: 3, DIS: 4, DUR: 5, PRG: 2, REF: 3, CST: 2 },
+  } satisfies MedQueryState,
+  question:
+    "I was diagnosed with NCS ten years ago. I refused surgery back then because I had no money, so it has never been treated. The symptoms are getting worse and I'm really worried. What treatment options do I have now, what would they cost, and who should I see? Please help.",
+};
+
+export type Provider = "openai" | "gemini";
+export type ModelOption = { id: string; provider: Provider; model: string; label: string };
+
+/** The models in the thesis. Check the model ids match your API access. */
+export const MODELS: ModelOption[] = [
+  { id: "gpt-5.4", provider: "openai", model: "gpt-5.4", label: "OpenAI GPT-5.4" },
+  { id: "gemini-2.5-flash", provider: "gemini", model: "gemini-2.5-flash", label: "Google Gemini 2.5 Flash" },
+  { id: "gemini-2.5-pro", provider: "gemini", model: "gemini-2.5-pro", label: "Google Gemini 2.5 Pro" },
+];
+
+const ANSWER_RULES = `You are a careful health-information assistant taking part in a research experiment on how question formats affect AI cost.
+Give clear, general health information. Do not diagnose, do not prescribe, and say when the person should see a doctor or seek urgent care.
+Be warm and plain. Keep the answer between 120 and 180 words.`;
+
+/** Condition B: the person's own words, with the same answer rules. */
+export const PLAIN_INSTRUCTIONS = `${ANSWER_RULES}
+Answer in the language the question is written in.`;
+
+/**
+ * Condition A: the guide that teaches the model to read a MedQuery code.
+ * It is long on purpose: providers store and reuse a long, repeated prefix
+ * (prompt caching), which is part of what the thesis measured.
+ */
+export const MEDQUERY_GUIDE = `${ANSWER_RULES}
+
+The person did not type a sentence. They built their question in MedQuery, a visual interface, which turns their choices into a short structured code. Read the code as their question and answer it as if they had written it out in full.
+
+THE CODE
+A MedQuery code has up to four parts, always in this order:
+[LANG: xx] [INTENT: Name] [KIVIAT] AXIS:value | AXIS:value ... [KEYWORDS] word | word ...
+
+[LANG] is the language the person uses. Answer only in that language:
+- EN = English
+- HI = Hindi (Devanagari script)
+- AR = Arabic (right-to-left script)
+
+[INTENT] is what the person wants from the answer:
+- Info_Seek: to understand a condition, test, medicine or term. Explain what it is and what it means for them.
+- Treatment_Seek: to know their treatment options. Describe the usual options, what each involves, and what to ask a doctor.
+- Symptom_Check: to know what a symptom could mean. Give common possible causes, signs that need urgent care, and sensible next steps. Never give a diagnosis.
+- Clinical_Triage: to know how urgent it is and where to go. Say clearly whether this sounds like an emergency, something for a doctor soon, or something to watch.
+- System_Nav: help with the healthcare system: appointments, referrals, insurance, paperwork, costs. Give practical steps.
+- Emotional_Support: reassurance and coping. Acknowledge their feelings first, then offer practical support and where to find help.
+
+[KIVIAT] is a radar chart the person shaped by dragging points. Each axis has a value. Only the axes they switched on appear.
+
+How it feels, scored 0 to 5 (0 = not at all, 5 = extreme):
+- SYM: how severe the symptoms are. High values call for clear advice on when to seek care.
+- DIS: how distressed or worried they are. High values mean open with empathy and reassurance before facts.
+- DUR: how long it has been going on. High values mean a long-standing problem; acknowledge that.
+
+What they care about, scored 0 to 3 (0 = not important, 3 = very important). Give each axis attention in proportion to its value:
+- PHR: medicines, doses, side effects and interactions
+- EFF: how well treatments work
+- PRG: the outlook: what is likely to happen
+- GEN: genetics and family history
+- DXM: how it is diagnosed: tests and procedures
+- RSK: risk factors and prevention
+- REF: which specialist or service to see
+- CST: costs, affordability and cheaper options
+- CTR: clinical trials and new treatments
+
+[KEYWORDS] are the specific things the person named: conditions, medicines, body parts, events. They are in the person's own language and may be abbreviations. Treat them as the subject of the question. If an abbreviation is ambiguous, name the most likely meaning and say so briefly.
+
+HOW TO ANSWER
+1. Work out the question from the intent, the keywords and the axes together.
+2. Start with what matters most to them: the highest-valued axes and the intent.
+3. Match the tone to the feelings: more empathy for high distress, more urgency for high severity.
+4. Cover focus axes with value 2 or 3; mention value 1 briefly; skip value 0.
+5. Do not repeat the code, the axis names or the scores back to the person. Answer as one human to another.
+6. End with one practical next step.
+
+EXAMPLE
+Code: [LANG: EN] [INTENT: Treatment_Seek] [KIVIAT] SYM:3 | DIS:4 | DUR:5 | CST:3 [KEYWORDS] knee | arthritis
+Read it as: "I've had knee arthritis for a long time. It hurts quite a lot and I'm very worried. What treatments could help, and how much will they cost?"`;

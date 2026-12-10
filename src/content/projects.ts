@@ -33,6 +33,8 @@ export type Project = {
   cover?: string;
   /** Shown instead of "With …" when there are no partners, e.g. "Competition entry · KNDC" */
   credit?: string;
+  /** A live tester page, shown as a "Test the UI" tab next to the project */
+  tester?: { href: string; label: string };
 };
 
 export const projects: Project[] = [
@@ -40,6 +42,7 @@ export const projects: Project[] = [
     slug: "visual-bypass",
     partners: ["tu-delft"],
     featured: true,
+    tester: { href: "/work/visual-bypass/test", label: "Test the UI" },
     number: 1,
     title: "Visual Bypass",
     type: "Graduation project (MSc thesis)",
