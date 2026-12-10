@@ -13,7 +13,11 @@ import {
   MAX_KEYWORDS,
   MAX_QUESTION,
   MEDQUERY_GUIDE,
-  MODELS,
+  COMPATIBLE_BASES,
+  modelLabel,
+  PROVIDERS,
+  type ModelChoice,
+  type ProviderId,
   PLAIN_INSTRUCTIONS,
   type MedQueryState,
 } from "@/content/medquery";
@@ -92,7 +96,9 @@ function Toggle({ on, onClick, label }: { on: boolean; onClick: () => void; labe
 /* ---------- the page ---------- */
 
 export function TokenTester() {
-  const [modelId, setModelId] = useState(MODELS[0].id);
+  const [providerId, setProviderId] = useState<ProviderId>("openai");
+  const [modelName, setModelName] = useState(PROVIDERS[0].suggestions[0]);
+  const [baseUrl, setBaseUrl] = useState(COMPATIBLE_BASES[0].url);
   const [key, setKey] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [q, setQ] = useState<MedQueryState>(EMPTY_QUERY);
@@ -103,7 +109,9 @@ export function TokenTester() {
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [count, setCount] = useState<number | null>(null);
 
-  const model = MODELS.find((m) => m.id === modelId)!;
+  const provider = PROVIDERS.find((p) => p.id === providerId)!;
+  const model: ModelChoice = { provider: providerId, model: modelName.trim(), baseUrl: providerId === "compatible" ? baseUrl.trim() : undefined };
+  const label = modelLabel(model);
   const code = useMemo(() => buildCode(q), [q]);
   const activeAxes = AXES.filter((ax) => ax.code in q.axes).map((ax) => ({ ...ax, value: q.axes[ax.code] }));
   const running = a.status === "loading" || b.status === "loading";
@@ -115,7 +123,11 @@ export function TokenTester() {
       .catch(() => {});
   }, []);
 
-  const missing = !key.trim()
+  const missing = !model.model
+    ? "Type a model name in step 01"
+    : providerId === "compatible" && !/^https?:\/\//.test(baseUrl.trim())
+      ? "Add the provider’s base URL in step 01"
+      : !key.trim()
     ? "Add your API key in step 01"
     : !q.intent
       ? "Choose an intent in condition A"
@@ -152,7 +164,7 @@ export function TokenTester() {
 
     const aB = billed(ra.value);
     const bB = billed(rb.value);
-    const row: HistoryRow = { n: history.length + 1, model: model.label, lang: q.lang, a: aB, b: bB, change: changeOf(aB, bB) };
+    const row: HistoryRow = { n: history.length + 1, model: label, lang: q.lang, a: aB, b: bB, change: changeOf(aB, bB) };
     setHistory((h) => [...h, row]);
 
     // Count the test (numbers only — never the question, keywords or key)
@@ -160,7 +172,7 @@ export function TokenTester() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: model.id,
+        model: label,
         lang: q.lang,
         intent: q.intent,
         axes: activeAxes.length,
@@ -233,23 +245,67 @@ export function TokenTester() {
       {/* 01 — key */}
       <section id="key" className="scroll-mt-6">
         <SectionHead n={1} title="Add your key" aside="Stays in this tab" />
-        <div className="grid gap-5 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow sm:p-7 lg:grid-cols-[1fr_1.4fr_1.3fr] lg:items-end">
+        <div className="grid gap-5 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow sm:p-7 lg:grid-cols-2">
           <label className="grid gap-2">
-            <span className="font-mono text-xs font-bold uppercase tracking-wide">Model</span>
+            <span className="font-mono text-xs font-bold uppercase tracking-wide">Provider</span>
             <select
-              value={modelId}
-              onChange={(e) => setModelId(e.target.value)}
-              className="h-12 rounded-base border-2 border-border bg-secondary-background px-3 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+              value={providerId}
+              onChange={(e) => {
+                const next = PROVIDERS.find((p) => p.id === e.target.value)!;
+                setProviderId(next.id);
+                setModelName(next.suggestions[0] ?? "");
+              }}
+              className={"h-12 rounded-base border-2 border-border bg-secondary-background px-3 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"}
             >
-              {MODELS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
+              {PROVIDERS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
                 </option>
               ))}
             </select>
           </label>
           <label className="grid gap-2">
-            <span className="font-mono text-xs font-bold uppercase tracking-wide">{model.provider === "openai" ? "OpenAI" : "Google AI Studio"} API key</span>
+            <span className="font-mono text-xs font-bold uppercase tracking-wide">
+              Model <span className="font-normal normal-case">(any model your key can use)</span>
+            </span>
+            <input
+              value={modelName}
+              onChange={(e) => setModelName(e.target.value)}
+              list="model-suggestions"
+              spellCheck={false}
+              autoComplete="off"
+              placeholder={providerId === "compatible" ? "e.g. meta-llama/llama-3.3-70b-instruct" : "Type or pick a model"}
+              className={cn("h-12 rounded-base border-2 border-border bg-secondary-background px-3 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2", "font-mono text-sm")}
+            />
+            <datalist id="model-suggestions">
+              {provider.suggestions.map((m) => (
+                <option key={m} value={m} />
+              ))}
+            </datalist>
+          </label>
+          {providerId === "compatible" && (
+            <label className="grid gap-2 lg:col-span-2">
+              <span className="font-mono text-xs font-bold uppercase tracking-wide">
+                Base URL <span className="font-normal normal-case">(any OpenAI-compatible API)</span>
+              </span>
+              <input
+                value={baseUrl}
+                onChange={(e) => setBaseUrl(e.target.value)}
+                list="base-suggestions"
+                spellCheck={false}
+                autoComplete="off"
+                placeholder="https://…/v1"
+                className={cn("h-12 rounded-base border-2 border-border bg-secondary-background px-3 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2", "font-mono text-sm")}
+              />
+              <datalist id="base-suggestions">
+                {COMPATIBLE_BASES.map((b) => (
+                  <option key={b.url} value={b.url} label={b.label} />
+                ))}
+              </datalist>
+            </label>
+          )}
+          <label className="grid gap-2">
+            <span className="font-mono text-xs font-bold uppercase tracking-wide">API key from {provider.keyFrom}</span>
             <span className="flex h-12 overflow-hidden rounded-base border-2 border-border focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-2">
               <input
                 type={showKey ? "text" : "password"}
@@ -265,9 +321,9 @@ export function TokenTester() {
               </button>
             </span>
           </label>
-          <p className="rounded-base border-l-4 border-main bg-background px-4 py-3 text-sm leading-snug">
-            <b>Private by design.</b> Your key stays in this tab and goes straight to {model.provider === "openai" ? "OpenAI" : "Google"}. It’s never stored or
-            sent to this website. Each run makes two short calls on your account.
+          <p className="self-end rounded-base border-l-4 border-main bg-background px-4 py-3 text-sm leading-snug">
+            <b>Private by design.</b> Your key stays in this tab and goes straight to {providerId === "compatible" ? "the provider" : provider.label}. It’s never
+            stored or sent to this website. Each run makes two short calls on your account.
           </p>
         </div>
       </section>
@@ -467,8 +523,8 @@ export function TokenTester() {
           }
         />
         <div className="grid gap-6 md:grid-cols-2">
-          <ResultCard letter="A" title="MedQuery" color={A_COLOR} outcome={a} modelLabel={model.label} />
-          <ResultCard letter="B" title="Typed question" color={B_COLOR} outcome={b} modelLabel={model.label} />
+          <ResultCard letter="A" title="MedQuery" color={A_COLOR} outcome={a} modelLabel={label} />
+          <ResultCard letter="B" title="Typed question" color={B_COLOR} outcome={b} modelLabel={label} />
         </div>
         <p className="mt-4 font-mono text-[11px] uppercase tracking-wide text-foreground/70">AI answers for this experiment. Not medical advice.</p>
       </section>

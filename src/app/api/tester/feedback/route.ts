@@ -22,7 +22,7 @@ export async function POST(req: Request) {
       would_rather_use: prefer,
       comment: text,
       contact: clip(body.contact, 200),
-      last_run_model: last ? clip(last.model, 60) : "",
+      last_run_model: last ? clip(last.model, 120) : "",
       last_run_language: last ? clip(last.lang, 4) : "",
       last_run_a_billed: last ? num(last.aBilled) : "",
       last_run_b_billed: last ? num(last.bBilled) : "",

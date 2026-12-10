@@ -82,15 +82,59 @@ export const EXAMPLE = {
     "I was diagnosed with NCS ten years ago. I refused surgery back then because I had no money, so it has never been treated. The symptoms are getting worse and I'm really worried. What treatment options do I have now, what would they cost, and who should I see? Please help.",
 };
 
-export type Provider = "openai" | "gemini";
-export type ModelOption = { id: string; provider: Provider; model: string; label: string };
+export type ProviderId = "openai" | "gemini" | "anthropic" | "compatible";
 
-/** The models in the thesis. Check the model ids match your API access. */
-export const MODELS: ModelOption[] = [
-  { id: "gpt-5.4", provider: "openai", model: "gpt-5.4", label: "OpenAI GPT-5.4" },
-  { id: "gemini-2.5-flash", provider: "gemini", model: "gemini-2.5-flash", label: "Google Gemini 2.5 Flash" },
-  { id: "gemini-2.5-pro", provider: "gemini", model: "gemini-2.5-pro", label: "Google Gemini 2.5 Pro" },
+export type ProviderOption = {
+  id: ProviderId;
+  label: string;
+  /** Who the visitor gets the key from */
+  keyFrom: string;
+  /** Model names offered as suggestions; any other name can be typed */
+  suggestions: string[];
+};
+
+/**
+ * Any model works: pick the provider, then type the model name your key can use.
+ * "Other" covers every service that speaks OpenAI's format (OpenRouter, Groq,
+ * Mistral, DeepSeek, Together, a local server…) via its base URL.
+ */
+export const PROVIDERS: ProviderOption[] = [
+  { id: "openai", label: "OpenAI", keyFrom: "OpenAI", suggestions: ["gpt-5.4"] },
+  { id: "gemini", label: "Google Gemini", keyFrom: "Google AI Studio", suggestions: ["gemini-2.5-flash", "gemini-2.5-pro"] },
+  { id: "anthropic", label: "Anthropic Claude", keyFrom: "Anthropic", suggestions: ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"] },
+  {
+    id: "compatible",
+    label: "Other (OpenAI-compatible)",
+    keyFrom: "your provider",
+    suggestions: [],
+  },
 ];
+
+/** Base URLs offered as suggestions for "Other". */
+export const COMPATIBLE_BASES = [
+  { url: "https://openrouter.ai/api/v1", label: "OpenRouter" },
+  { url: "https://api.groq.com/openai/v1", label: "Groq" },
+  { url: "https://api.mistral.ai/v1", label: "Mistral" },
+  { url: "https://api.deepseek.com/v1", label: "DeepSeek" },
+  { url: "https://api.together.xyz/v1", label: "Together" },
+  { url: "http://localhost:11434/v1", label: "Ollama on this computer" },
+];
+
+export type ModelChoice = { provider: ProviderId; model: string; baseUrl?: string };
+
+export const modelLabel = (m: ModelChoice) => {
+  const p = PROVIDERS.find((x) => x.id === m.provider);
+  const host = m.provider === "compatible" && m.baseUrl ? safeHost(m.baseUrl) : null;
+  return `${host ?? p?.label ?? m.provider} · ${m.model}`;
+};
+
+function safeHost(url: string) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return null;
+  }
+}
 
 const ANSWER_RULES = `You are a careful health-information assistant taking part in a research experiment on how question formats affect AI cost.
 Give clear, general health information. Do not diagnose, do not prescribe, and say when the person should see a doctor or seek urgent care.

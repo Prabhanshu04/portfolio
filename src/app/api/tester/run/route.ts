@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   const bBilled = Math.max(0, num(b.input) - num(b.cached));
   try {
     const reply = await sheetAppend("run", {
-      model: clip(body.model, 60),
+      model: clip(body.model, 120),
       language: clip(body.lang, 4),
       intent: clip(body.intent, 40),
       axes_on: num(body.axes),
