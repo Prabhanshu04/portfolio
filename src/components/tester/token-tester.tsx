@@ -121,7 +121,7 @@ export function TokenTester({ instructions }: { instructions: { a: number; b: nu
     const row: HistoryRow = { n: history.length + 1, model: label, lang: q.lang, aCached: ra.value.cached, a: aB, b: bB, change: changeOf(aB, bB) };
     setHistory((h) => [...h, row]);
 
-    // Count the test (numbers only — never the question, keywords or key)
+    // Count the test (numbers only: never the question, keywords or key)
     fetch("/api/tester/run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -160,7 +160,7 @@ export function TokenTester({ instructions }: { instructions: { a: number; b: nu
         <div className="flex flex-col justify-between gap-8 border-t-2 border-border bg-main p-6 sm:p-10 md:border-t-0 md:border-l-2">
           <div>
             <p className="font-heading text-[clamp(3rem,7vw,4.5rem)] leading-none tracking-[-0.05em]" aria-live="polite">
-              {count === null ? "—" : fmt(count)}
+              {count === null ? "…" : fmt(count)}
             </p>
             <p className="mt-1 font-mono text-xs font-bold uppercase tracking-wide">Times tested so far</p>
           </div>
@@ -196,7 +196,7 @@ export function TokenTester({ instructions }: { instructions: { a: number; b: nu
         </ol>
       </section>
 
-      {/* 01 — key */}
+      {/* 01: key */}
       <section id="key" className="scroll-mt-6">
         <SectionHead n={1} title="Add your key" aside="Stays in this tab" />
         <div className="grid gap-5 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow sm:p-7 lg:grid-cols-2">
@@ -282,7 +282,7 @@ export function TokenTester({ instructions }: { instructions: { a: number; b: nu
         </div>
       </section>
 
-      {/* 02 — the two conditions */}
+      {/* 02: the two conditions */}
       <section>
         <SectionHead
           n={2}
@@ -301,7 +301,7 @@ export function TokenTester({ instructions }: { instructions: { a: number; b: nu
           }
         />
         <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-          {/* A — MedQuery */}
+          {/* A: MedQuery */}
           <MedQueryPanel
             q={q}
             setQ={setQ}
@@ -316,7 +316,7 @@ export function TokenTester({ instructions }: { instructions: { a: number; b: nu
             }
           />
 
-          {/* B — typed */}
+          {/* B: typed */}
           <div className="flex flex-col overflow-hidden rounded-base border-2 border-border bg-secondary-background shadow-shadow">
             <div className="flex items-center gap-4 border-b-2 border-border p-5">
               <Badge letter="B" color={B_COLOR} />
@@ -370,7 +370,7 @@ export function TokenTester({ instructions }: { instructions: { a: number; b: nu
         </button>
       </section>
 
-      {/* 03 — results */}
+      {/* 03: results */}
       <section>
         <SectionHead
           n={3}
@@ -393,7 +393,7 @@ export function TokenTester({ instructions }: { instructions: { a: number; b: nu
         <p className="mt-4 font-mono text-[11px] uppercase tracking-wide text-foreground/70">AI answers for this experiment. Not medical advice.</p>
       </section>
 
-      {/* 04 — token difference */}
+      {/* 04: token difference */}
       <section>
         <SectionHead n={4} title="Token difference" aside={`${history.length} ${history.length === 1 ? "run" : "runs"} this session`} />
         {done ? <Difference a={done.a} b={done.b} instructions={instructions} firstRun={history.length <= 1} /> : (
@@ -405,7 +405,7 @@ export function TokenTester({ instructions }: { instructions: { a: number; b: nu
         <div className="mt-12 mb-4 flex flex-wrap items-end justify-between gap-3">
           <h3 className="font-heading text-2xl tracking-[-0.03em]">Your runs</h3>
           <p className="rounded-base border-2 border-border bg-secondary-background px-3 py-2 text-sm">
-            Average: <b className="font-mono">{avg === null ? "—" : `${avg > 0 ? "+" : ""}${avg.toFixed(1)}%`}</b>
+            Average: <b className="font-mono">{avg === null ? "n/a" : `${avg > 0 ? "+" : ""}${avg.toFixed(1)}%`}</b>
           </p>
         </div>
         <div className="overflow-x-auto rounded-base border-2 border-border bg-secondary-background shadow-shadow">
@@ -447,7 +447,7 @@ export function TokenTester({ instructions }: { instructions: { a: number; b: nu
         </div>
       </section>
 
-      {/* 05 — feedback */}
+      {/* 05: feedback */}
       <section>
         <SectionHead n={5} title="Your feedback" aside="Goes to Prabhanshu only" />
         <FeedbackForm lastRun={lastRun} />

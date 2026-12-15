@@ -19,7 +19,7 @@ export function ProjectTabs({ project, active, className }: { project: Project; 
     <nav aria-label={`${project.title} views`} className={cn("flex flex-wrap items-center justify-between gap-3", className)}>
       <div className="flex flex-wrap gap-3">
         <a href={`/work/${project.slug}`} aria-current={active === "project" ? "page" : undefined} className={tab(active === "project")}>
-          W—{pad(project.number)} · Project
+          W{pad(project.number)} · Project
         </a>
         <a href={project.tester.href} aria-current={active === "test" ? "page" : undefined} className={cn(tab(active === "test"), active !== "test" && "bg-main")}>
           {project.tester.label} {active !== "test" && <span aria-hidden>↗</span>}

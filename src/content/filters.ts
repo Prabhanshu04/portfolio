@@ -27,7 +27,7 @@ export const FILTERS: { id: FilterId; label: string }[] = [
 export const filterLabel = (id: FilterId) =>
   FILTERS.find((f) => f.id === id)?.label ?? id;
 
-/** Tile colour per primary filter — all from the fuchsia palette. */
+/** Tile colour per primary filter: all from the fuchsia palette. */
 export const FILTER_COLOR: Record<FilterId, { bg: string; fg: string }> = {
   "service-design": { bg: "var(--main)", fg: "#000" },
   strategy: { bg: "var(--chart-2)", fg: "#000" },

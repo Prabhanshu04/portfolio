@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/ui/button";
 import { EXAMPLE, type MedQueryState } from "@/content/medquery";
 
 /**
- * Fig. 04 — the real MedQuery interface, live in the pop-up. Same component
+ * Fig. 04: the real MedQuery interface, live in the pop-up. Same component
  * as the test page, starting from the thesis example. No model is called.
  */
 export function MedQueryDemo({ testHref }: { testHref?: string }) {

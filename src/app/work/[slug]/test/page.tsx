@@ -12,7 +12,7 @@ export function generateStaticParams() {
 }
 
 export const metadata: Metadata = {
-  title: "Test the UI — Visual Bypass",
+  title: "Test the UI · Visual Bypass",
   description: "Ask the same health question two ways, on the same model, and see what each one costs in tokens.",
 };
 

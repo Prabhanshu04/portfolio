@@ -3,7 +3,7 @@ import { Tiktoken } from "js-tiktoken/lite";
 import o200k from "js-tiktoken/ranks/o200k_base";
 import { cn } from "@/lib/utils";
 
-/* ---------- Fig. 01 — the token tax, counted for real ---------- */
+/* ---------- Fig. 01: the token tax, counted for real ---------- */
 
 const QUESTION = [
   { lang: "English", dir: "ltr", text: "I have had a headache for three days. Is it serious?", tint: "var(--chart-5)" },
@@ -61,7 +61,7 @@ export function TokenTax() {
   );
 }
 
-/* ---------- Fig. 02 — where in the chain I intervened ---------- */
+/* ---------- Fig. 02: where in the chain I intervened ---------- */
 
 const CHAIN = [
   { title: "Model makers", line: "Train the tokenizer, mostly on English text", tag: "Existing fixes" },

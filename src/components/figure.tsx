@@ -37,7 +37,7 @@ export function SpreadFigure({ slug, figure }: { slug: string; figure: Figure })
           {render ? render() : <p className="font-mono text-xs">Missing graphic: {figure.component}</p>}
         </div>
         <figcaption className="mt-2 font-mono text-[11px] uppercase tracking-wide">
-          Fig. {figure.id} — {figure.title}
+          Fig. {figure.id}&ensp;{figure.title}
         </figcaption>
       </figure>
     );
@@ -68,7 +68,7 @@ export function SpreadFigure({ slug, figure }: { slug: string; figure: Figure })
         </div>
       )}
       <figcaption className="mt-2 font-mono text-[11px] uppercase tracking-wide">
-        Fig. {figure.id} — {figure.title}
+        Fig. {figure.id}&ensp;{figure.title}
       </figcaption>
     </figure>
   );

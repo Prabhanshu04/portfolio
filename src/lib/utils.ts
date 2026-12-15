@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
-export const projectCode = (n: number) => `W—${pad(n)}`;
+export const projectCode = (n: number) => `W${pad(n)}`;
 export { pad };
 
 /** Words per minute used for the 2-minute read budget. */

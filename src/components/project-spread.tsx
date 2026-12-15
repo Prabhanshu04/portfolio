@@ -82,7 +82,7 @@ export function ProjectSpread({ project, inModal = false }: { project: Project; 
             {SECTIONS.map((sec, n) => (
               <section key={sec.key}>
                 <h3 className="font-mono text-xs font-bold uppercase tracking-wide">
-                  {pad(n + 1)} — {sec.label}
+                  {pad(n + 1)} {sec.label}
                 </h3>
                 <p className="mt-2 max-w-[60ch] text-[17px] leading-relaxed">{spread[sec.key].text}</p>
                 {spread[sec.key].figures?.map((fig, i) => (
@@ -99,7 +99,7 @@ export function ProjectSpread({ project, inModal = false }: { project: Project; 
 
         {/* Results */}
         <section className="mt-9">
-          <h3 className="font-mono text-xs font-bold uppercase tracking-wide">{pad(SECTIONS.length + 1)} — Results</h3>
+          <h3 className="font-mono text-xs font-bold uppercase tracking-wide">{pad(SECTIONS.length + 1)} Results</h3>
           <ol className="mt-3 grid gap-px border-2 border-border bg-border sm:grid-cols-2">
             {project.results.map((r, n) => (
               <li key={r} className="flex gap-3 bg-secondary-background p-4 text-[15px] leading-snug">

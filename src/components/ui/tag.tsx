@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Small bordered mono label: W—01, LIFE, filter chips in the spread. */
+/** Small bordered mono label: W01, LIFE, filter chips in the spread. */
 export function Tag({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <span

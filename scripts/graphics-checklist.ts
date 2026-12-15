@@ -29,13 +29,13 @@ for (const p of [...projects].sort((a, b) => a.number - b.number)) {
   ];
   const graphics = figs.filter(([, f]) => f.kind === "graphic");
   if (!graphics.length) continue;
-  out.push(`## W—${String(p.number).padStart(2, "0")} ${p.title}`, "");
+  out.push(`## W${String(p.number).padStart(2, "0")} ${p.title}`, "");
   for (const [where, f] of graphics) {
     if (f.kind !== "graphic") continue;
     const done = has(p.slug, f.id);
     if (!done) todo++;
     out.push(
-      `- [${done ? "x" : " "}] **${f.id} · ${f.title}**${f.chart ? " (chart, needs numbers)" : ""} — ${where}, ${f.ratio ?? "landscape"}`,
+      `- [${done ? "x" : " "}] **${f.id} · ${f.title}**${f.chart ? " (chart, needs numbers)" : ""}: ${where}, ${f.ratio ?? "landscape"}`,
       `  ${f.note}`,
       `  \`public/work/${p.slug}/${f.id}.webp\``,
     );

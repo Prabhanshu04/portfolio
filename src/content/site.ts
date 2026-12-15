@@ -8,13 +8,13 @@ export const site = {
   year: 2026,
   tagline: "A personal edge of the internet",
   status: "Open for product + service design roles",
-  /** The CV PDF lives in public/ — replace the file to update it */
+  /** The CV PDF lives in public/: replace the file to update it */
   cv: "/Prabhanshu-Sharma-CV.pdf",
   description:
     "Service designer working on AI products and services, innovation and strategy. MSc Strategic Product Design, TU Delft.",
 
   indexTitle: "The living index",
-  indexVolume: "Vol. 01 — Always in progress",
+  indexVolume: "Vol. 01 · Always in progress",
   heroKicker: "Designer. Maker. Curious human.",
   intro: "A collection of things I make, things I do, and things that make me, me.",
   introFoot: "Based on Earth. Thinking everywhere.",

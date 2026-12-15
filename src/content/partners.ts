@@ -34,7 +34,7 @@ export const partners: Partner[] = [
 
 export const getPartner = (id: PartnerId) => partners.find((p) => p.id === id);
 
-/** "TU Delft × TOTO" — short names keep tile captions on one line. */
+/** "TU Delft × TOTO": short names keep tile captions on one line. */
 export const partnerLine = (ids: PartnerId[], short = false) =>
   ids
     .map(getPartner)

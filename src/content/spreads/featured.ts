@@ -1,6 +1,6 @@
 import type { Spread } from "./types";
 
-/** Spreads for the featured grid (W—01 to W—10). */
+/** Spreads for the featured grid (W01 to W10). */
 export const featuredSpreads: Record<string, Spread> = {
   "visual-bypass": {
     problem: {

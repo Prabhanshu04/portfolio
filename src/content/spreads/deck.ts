@@ -1,6 +1,6 @@
 import type { Spread } from "./types";
 
-/** Spreads for the "Explore more" deck (W—11 to W—25). */
+/** Spreads for the "Explore more" deck (W11 to W25). */
 export const deckSpreads: Record<string, Spread> = {
   "multimodal-genai": {
     problem: {
