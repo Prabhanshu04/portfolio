@@ -109,7 +109,7 @@ export function ProjectTile({ project, w, h, dimmed }: { project: Project; w: nu
               {/* Grid lines over the revealed graphic */}
               <div
                 aria-hidden
-                className="cover-lines absolute inset-0 border border-border"
+                className={cn("cover-lines absolute inset-0 border border-border", project.coverHasGrid && "!bg-none")}
                 style={{ backgroundSize: `calc(100% / ${cols}) calc(100% / ${rows})` }}
               />
             </>

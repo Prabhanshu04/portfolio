@@ -31,6 +31,8 @@ export type Project = {
    * the spread. Defaults to /covers/<slug>.svg (a placeholder until replaced).
    */
   cover?: string;
+  /** The cover draws its own grid, so skip the hover grid lines over it */
+  coverHasGrid?: boolean;
   /** Shown instead of "With …" when there are no partners, e.g. "Competition entry · KNDC" */
   credit?: string;
   /** A live tester page, shown as a "Test the UI" tab next to the project */
@@ -42,6 +44,7 @@ export const projects: Project[] = [
     slug: "visual-bypass",
     partners: ["tu-delft"],
     featured: true,
+    coverHasGrid: true,
     tester: { href: "/work/visual-bypass/test", label: "Test the UI" },
     number: 1,
     title: "Visual Bypass",

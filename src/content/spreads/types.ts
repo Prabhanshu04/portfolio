@@ -47,6 +47,15 @@ export type Figure =
       chart?: boolean;
     }
   | {
+      /** A graphic built in code (src/components/graphics/registry.tsx) */
+      kind: "component";
+      id: string;
+      title: string;
+      component: string;
+      /** Show the graphic without the framed card around it */
+      bare?: boolean;
+    }
+  | {
       kind: "chart";
       /** The finding, in one sentence */
       title: string;

@@ -6,25 +6,13 @@ export const featuredSpreads: Record<string, Spread> = {
     problem: {
       text: "AI tools read, and charge, in tokens: small chunks of text learned mostly from English. The same health question in Hindi or Arabic breaks into more tokens, so it costs more and fills the model’s memory faster. Researchers call it the token tax. Every existing fix sits deep inside the model. Nobody had tried the one layer people actually touch: the interface where a question is formed.",
       figures: [
-        {
-          kind: "graphic",
-          id: "01",
-          title: "Same meaning, different token cost",
-          note: "From report Fig. 2.3: one English word as 1 block, the same word in Hindi split into 4 blocks.",
-          ratio: "wide",
-        },
+        { kind: "component", id: "01", title: "Same question, different token cost", component: "vb-token-tax" },
       ],
     },
     context: {
       text: "My MSc graduation project at TU Delft, February to August 2026, done solo: research, design, code and analysis. I chose health because health questions are long, personal and emotional, so they’re hit hardest by the tax, and because more people now ask AI about their health instead of searching the web.",
       figures: [
-        {
-          kind: "graphic",
-          id: "02",
-          title: "Where I intervened",
-          note: "From report Fig. 2.1: the chain from model makers → API → app & interface → users → wider effects, with the interface layer highlighted.",
-          ratio: "wide",
-        },
+        { kind: "component", id: "02", title: "Where I intervened", component: "vb-chain" },
       ],
     },
     approach: {
@@ -43,13 +31,7 @@ export const featuredSpreads: Record<string, Spread> = {
     solution: {
       text: "MedQuery. You pick what you want (treatment, information, a symptom check, support), add a few keywords, then shape a radar chart: how severe, how worrying, how long, and what you care about. It becomes a short code of fixed English labels; only your keywords stay in your own language. Less text for the tax to bite into, whatever language you think in.",
       figures: [
-        {
-          kind: "graphic",
-          id: "04",
-          title: "MedQuery and the code it writes",
-          note: "Hero visual. From report Fig. 3.2: the MedQuery screen (intent buttons, keyword chips, radar chart) next to the short code it produces.",
-          ratio: "landscape",
-        },
+        { kind: "component", id: "04", title: "MedQuery and the code it writes", component: "vb-medquery", bare: true },
       ],
     },
     results: [

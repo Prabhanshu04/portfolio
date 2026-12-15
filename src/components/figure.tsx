@@ -3,6 +3,7 @@ import path from "node:path";
 import { ChartColumn, ImageIcon } from "lucide-react";
 import type { Figure } from "@/content/spreads";
 import { Chart } from "./charts";
+import { GRAPHICS } from "./graphics/registry";
 
 const EXTS = ["webp", "png", "jpg", "jpeg", "svg", "gif"];
 
@@ -24,6 +25,20 @@ export function SpreadFigure({ slug, figure }: { slug: string; figure: Figure })
         <p className="font-heading text-lg leading-tight tracking-[-0.02em]">{figure.title}</p>
         <p className="mt-1 mb-5 text-sm leading-snug text-foreground/75">{figure.caption}</p>
         <Chart spec={figure.chart} />
+      </figure>
+    );
+  }
+
+  if (figure.kind === "component") {
+    const render = GRAPHICS[figure.component];
+    return (
+      <figure className="my-6">
+        <div className={figure.bare ? "" : "border-2 border-border bg-secondary-background p-4 shadow-shadow sm:p-5"}>
+          {render ? render() : <p className="font-mono text-xs">Missing graphic: {figure.component}</p>}
+        </div>
+        <figcaption className="mt-2 font-mono text-[11px] uppercase tracking-wide">
+          Fig. {figure.id} — {figure.title}
+        </figcaption>
       </figure>
     );
   }
