@@ -19,12 +19,20 @@ export const featuredSpreads: Record<string, Spread> = {
       text: "First I measured the problem: 1,000 real health questions from the MeQSum dataset, translated into Hindi and Arabic and sent to three Google and OpenAI models. That’s 9,000 calls, all scripted in Python. A role-play brainstorm (a user, a business, the infrastructure) set the direction: let people show their question instead of typing it. I broke the 1,000 questions into parts to build the framework, then designed the interface in four rounds.",
       figures: [
         {
-          kind: "graphic",
-          id: "03",
-          title: "Tokens per question, by language and model",
-          note: "Report Fig. 4.1 (bar chart). Send me the average tokens per language per model and I’ll build it in the theme.",
-          ratio: "landscape",
-          chart: true,
+          kind: "chart",
+          title: "Typed in Hindi or Arabic, the same question costs 15–26% more",
+          caption:
+            "Average input tokens per typed health question (275 questions per cell). Both Gemini models split text the same way, so they share a row. Percentages are against English on the same model.",
+          chart: {
+            type: "bars",
+            series: ["English", "Hindi", "Arabic"],
+            rows: [
+              { label: "Gemini 2.5 & 3.1 Flash-Lite", values: [103.5, 118.8, 127.2], display: ["103.5", "118.8 (+15%)", "127.2 (+23%)"] },
+              { label: "GPT-5.4", values: [110.1, 138.7, 128.4], display: ["110.1", "138.7 (+26%)", "128.4 (+17%)"] },
+            ],
+            max: 180,
+            scaleNote: "Input tokens per question, typed as plain text",
+          },
         },
       ],
     },
@@ -37,20 +45,24 @@ export const featuredSpreads: Record<string, Spread> = {
     results: [
       {
         kind: "chart",
-        title: "MedQuery saves tokens on Gemini, but costs 4× more on GPT-5.4",
+        title: "MedQuery saves about 60% on Gemini, but costs 3–4× more on GPT-5.4",
         caption:
-          "Change in tokens per question when the same question is asked through MedQuery instead of typed. Gemini reuses MedQuery’s stored instructions; GPT-5.4 reuses only part, so the rest is charged on every question. Values are approximate (report Fig. 4.2).",
+          "Change in tokens paid per question when the same question is asked through MedQuery instead of typed (275 questions per cell). MedQuery paid ≈ 43–49 tokens on Gemini and 416–456 on GPT-5.4. Paid = input tokens minus those read from the provider’s cache. Gemini reuses MedQuery’s stored instructions almost fully; GPT-5.4 reuses only part, so the rest is charged on every question.",
         chart: {
           type: "bars",
           series: ["Change in tokens per question"],
           rows: [
-            { label: "Gemini (both models)", values: [-70], display: ["≈ −70"] },
-            { label: "GPT-5.4", values: [309], display: ["+309"] },
+            { label: "Gemini · English", values: [-60.3], display: ["−60"] },
+            { label: "Gemini · Hindi", values: [-71.8], display: ["−72"] },
+            { label: "Gemini · Arabic", values: [-78.5], display: ["−79"] },
+            { label: "GPT-5.4 · English", values: [320.7], display: ["+321"] },
+            { label: "GPT-5.4 · Hindi", values: [317.7], display: ["+318"] },
+            { label: "GPT-5.4 · Arabic", values: [287.1], display: ["+287"] },
           ],
           min: -100,
           max: 340,
           signed: true,
-          scaleNote: "Tokens per question vs. typing. Left of 0 = cheaper.",
+          scaleNote: "Tokens per question vs. typing. Left of 0 = cheaper. Gemini = 2.5 and 3.1 Flash-Lite (identical).",
         },
       },
     ],
